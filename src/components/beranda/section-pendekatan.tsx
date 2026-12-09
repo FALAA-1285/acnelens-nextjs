@@ -18,7 +18,7 @@ const PILAR = [
   {
     icon: GAMBAR.ikon.svm,
     judul: "Menentukan jenisnya",
-    isi: "Model SVM lalu memasukkan hasil bacaan tadi ke salah satu kelas: kulit normal, papula, atau pustula.",
+    isi: "Model SVM lalu memasukkan hasil bacaan tadi ke salah satu kelas: blackhead, papula, atau pustula.",
   },
   {
     icon: GAMBAR.ikon.transparan,

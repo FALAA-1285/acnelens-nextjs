@@ -33,8 +33,8 @@ export const metadata: Metadata = {
     "Latar belakang, metode, dataset, dan hasil penelitian SURF + HOG + SVM yang menjadi dasar AcneLens.",
 };
 
-// urutan sesuai label di dataset: 0 normal, 1 papula, 2 pustula
-const URUTAN_LABEL: KelasId[] = ["non_acne", "papula", "pustula"];
+// urutan sesuai label di model AcneLens v2: 0 blackhead, 1 papula, 2 pustula
+const URUTAN_LABEL: KelasId[] = ["blackhead", "papula", "pustula"];
 
 /* ------------------------------------------------------------------ */
 /* Halaman                                                             */
@@ -64,7 +64,7 @@ export default function Tentang() {
           <Reveal delay={250} className="mx-auto mt-8 max-w-[560px]">
             <p className="leading-relaxed text-muted">
               AcneLens adalah aplikasi web yang memperkirakan jenis jerawat dari satu foto kulit wajah:
-              papula, pustula, atau kulit normal. Cara kerjanya mengikuti penelitian tentang gabungan
+              blackhead, papula, atau pustula. Cara kerjanya mengikuti penelitian tentang gabungan
               fitur SURF dan HOG yang diklasifikasikan dengan Support Vector Machine.
             </p>
           </Reveal>
@@ -97,7 +97,7 @@ export default function Tentang() {
           />
           <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
             {[
-              { nilai: "3", ket: "kelas: kulit normal, papula, pustula" },
+              { nilai: "3", ket: "kelas: blackhead, papula, pustula" },
               { nilai: "1.500", ket: "citra wajah, 500 per kelas" },
               { nilai: persen(HASIL_TERBAIK.uji), ket: "akurasi uji di jurnal acuan" },
               { nilai: "SURF + HOG", ket: "fitur yang digabungkan, lalu SVM" },

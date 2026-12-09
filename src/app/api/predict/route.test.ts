@@ -78,7 +78,7 @@ describe("POST /api/predict", () => {
 
   it("meneruskan foto valid ke backend dan mengembalikan JSON-nya", async () => {
     const fetchPalsu = vi.fn(async () =>
-      Response.json({ label: "papula", probabilities: { papula: 0.7, pustula: 0.2, non_acne: 0.1 } }),
+      Response.json({ label: "papula", probabilities: { papula: 0.7, pustula: 0.2, blackhead: 0.1 } }),
     );
     vi.stubGlobal("fetch", fetchPalsu);
 

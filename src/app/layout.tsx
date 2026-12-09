@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · AcneLens",
   },
   description:
-    "Klasifikasi jerawat papula, pustula, dan kulit normal dari foto kulit menggunakan SURF, HOG, dan SVM.",
+    "Klasifikasi jerawat blackhead, papula, dan pustula dari foto kulit menggunakan SURF, HOG, fitur warna HSV, dan SVM.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

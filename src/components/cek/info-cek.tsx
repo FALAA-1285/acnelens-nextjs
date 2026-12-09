@@ -41,7 +41,7 @@ const ALUR = [
   },
 ];
 
-const KELAS_TAMPIL: KelasId[] = ["papula", "pustula", "non_acne"];
+const KELAS_TAMPIL: KelasId[] = ["blackhead", "papula", "pustula"];
 
 export function TipsFoto() {
   return (
@@ -160,8 +160,8 @@ export function KelasSingkat() {
             </Reveal>
             <Reveal delay={150}>
               <p className="mt-6 max-w-[420px] leading-relaxed text-muted">
-                AcneLens hanya membedakan tiga kondisi ini. Jerawat jenis lain, seperti komedo atau
-                nodul, belum bisa dikenali.
+                AcneLens hanya membedakan tiga kondisi ini. Jerawat jenis lain, seperti whitehead, nodul,
+                atau kista, belum bisa dikenali.
               </p>
             </Reveal>
             <GarisLengkung className="pointer-events-none absolute -right-2 -bottom-24 hidden w-28 text-ink/50 lg:block" />

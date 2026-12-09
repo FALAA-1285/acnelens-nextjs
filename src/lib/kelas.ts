@@ -1,6 +1,6 @@
-export type KelasId = "papula" | "pustula" | "non_acne";
+export type KelasId = "papula" | "pustula" | "blackhead";
 
-export const URUTAN_KELAS: readonly KelasId[] = ["papula", "pustula", "non_acne"];
+export const URUTAN_KELAS: readonly KelasId[] = ["papula", "pustula", "blackhead"];
 
 type InfoKelas = {
   nama: string;
@@ -17,7 +17,7 @@ export const KELAS: Record<KelasId, InfoKelas> = {
     warna: "bg-rose",
     ringkas: "Benjolan kecil yang meradang, padat, dan kemerahan, tanpa nanah.",
     detail:
-      "Benjolan kecil yang meradang, padat, dan kemerahan, tanpa nanah. Kelas ini paling sering tertukar dengan kulit normal karena warna dan tonjolannya bisa samar.",
+      "Benjolan kecil yang meradang, padat, dan kemerahan, tanpa nanah. Kelas ini sering samar dengan kondisi kulit lain karena tonjolan dan warnanya.",
   },
   pustula: {
     nama: "Pustula",
@@ -27,12 +27,12 @@ export const KELAS: Record<KelasId, InfoKelas> = {
     detail:
       "Benjolan meradang dengan ujung berisi nanah putih atau kekuningan, biasanya dikelilingi kulit kemerahan.",
   },
-  non_acne: {
-    nama: "Kulit normal",
+  blackhead: {
+    nama: "Blackhead",
     label: 0,
     warna: "bg-sage",
-    ringkas: "Tidak ada lesi jerawat yang meradang pada area yang difoto.",
+    ringkas: "Pori-pori tersumbat minyak dan sel kulit mati yang terbuka dan tampak gelap.",
     detail:
-      "Tidak ada lesi jerawat yang meradang pada area yang difoto. Pori dan tekstur kulit tetap terlihat seperti biasa.",
+      "Komedo terbuka akibat pori-pori tersumbat sebum dan sel kulit mati yang teroksidasi udara sehingga tampak sebagai bintik hitam kecil.",
   },
 };

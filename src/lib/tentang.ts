@@ -3,11 +3,11 @@
 export const KETERBATASAN = [
   {
     judul: "Hanya tiga kelas",
-    isi: "Komedo, nodul, dan kista tidak dikenali. Foto dengan jenis jerawat lain bisa salah ditebak.",
+    isi: "Whitehead, nodul, dan kista tidak dikenali. Foto dengan jenis jerawat lain bisa salah ditebak.",
   },
   {
-    judul: "Papula paling sulit",
-    isi: "Warna dan tonjolan papula bisa samar, sehingga kadang dianggap kulit normal.",
+    judul: "Kemiripan antar lesi",
+    isi: "Beberapa lesi blackhead, papula, dan pustula memiliki warna atau tekstur yang berdekatan sehingga bisa tertukar.",
   },
   {
     judul: "Peka terhadap cahaya",

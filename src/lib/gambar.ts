@@ -25,7 +25,7 @@ export const GAMBAR = {
   // Foto lama: "/img/kelas-sorotan.jpg"
   kelasSorotan: "/img/kelas-sorotan-2.jpg",
   kelas: {
-    non_acne: ["/img/kelas-normal-1.jpg", "/img/kelas-normal-2.jpg"],
+    blackhead: ["/img/kelas-normal-1.jpg", "/img/kelas-normal-2.jpg"],
     // gambar ke-2 = wajah utuh (dulu close-up: kelas-papula-2.jpg)
     papula: ["/img/kelas-papula-1.jpg", "/img/kelas-papula-wajah.jpg"],
     // Model berbeda dari papula. Foto lama: kelas-pustula-1.jpg / kelas-pustula-2.jpg

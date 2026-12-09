@@ -10,7 +10,7 @@ export type HasilPrediksi =
  * Respons yang diharapkan dari backend (POST /predict, field "file"):
  *
  *   { "label": "pustula",
- *     "probabilities": { "papula": 0.11, "pustula": 0.86, "non_acne": 0.03 } }
+ *     "probabilities": { "papula": 0.11, "pustula": 0.86, "blackhead": 0.03 } }
  *
  * Kalau SURF tidak menemukan keypoint dengan det(H) >= 1000:
  *
@@ -127,7 +127,7 @@ function acakHasil(): HasilPrediksi {
 
   const bobot = URUTAN_KELAS.map(() => Math.random() ** 3);
   const total = bobot.reduce((a, b) => a + b, 0);
-  const probabilitas: Probabilitas = { papula: 0, pustula: 0, non_acne: 0 };
+  const probabilitas: Probabilitas = { papula: 0, pustula: 0, blackhead: 0 };
   URUTAN_KELAS.forEach((id, i) => {
     probabilitas[id] = bobot[i] / total;
   });

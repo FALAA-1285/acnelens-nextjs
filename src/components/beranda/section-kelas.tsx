@@ -7,8 +7,8 @@ import { Parallax } from "@/components/motion/parallax";
 import { Baris, Reveal } from "@/components/motion/reveal";
 import { SliderKelas } from "@/components/beranda/slider-kelas";
 
-// urutan tampil: normal → papula → pustula
-const URUTAN: KelasId[] = ["non_acne", "papula", "pustula"];
+// urutan tampil: blackhead → papula → pustula
+const URUTAN: KelasId[] = ["blackhead", "papula", "pustula"];
 
 function KartuKelas({ id }: { id: KelasId }) {
   const k = KELAS[id];
@@ -125,8 +125,8 @@ export function SectionKelas() {
 
           <Reveal delay={150} className="mt-8 pr-5 sm:pr-6">
             <p className="max-w-[440px] text-sm leading-relaxed text-muted">
-              AcneLens membedakan dua jenis jerawat yang meradang, papula dan pustula, serta kulit yang
-              tidak berjerawat.{" "}
+              AcneLens membedakan tiga kondisi kulit yang sering ditemui: blackhead (komedo terbuka),
+              papula, dan pustula.{" "}
               <Link href="/tentang#jenis" className="link-garis font-medium text-ink">
                 Lihat penjelasannya
               </Link>

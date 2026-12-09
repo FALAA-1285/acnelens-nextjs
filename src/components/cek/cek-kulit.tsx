@@ -59,7 +59,7 @@ const JUDUL: Record<Tahap, [string, string, string]> = {
   unggah: [
     "cek",
     "kulitmu",
-    "Unggah satu foto close-up kulit wajah. AcneLens akan memperkirakan apakah itu papula, pustula, atau kulit normal.",
+    "Unggah satu foto close-up kulit wajah. AcneLens akan memperkirakan apakah itu blackhead, papula, atau pustula.",
   ],
   analisis: [
     "sedang",

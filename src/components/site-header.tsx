@@ -243,7 +243,7 @@ export function SiteHeader({
         </ul>
 
         <p className="mt-auto max-w-[260px] text-xs leading-relaxed text-muted">
-          Klasifikasi papula, pustula, dan kulit normal dari satu foto.
+          Klasifikasi blackhead, papula, dan pustula dari satu foto.
         </p>
       </div>
     </>

@@ -140,8 +140,8 @@ export const TAHAP_METODE = [
   },
   {
     judul: "Menentukan jenisnya",
-    teknis: "Klasifikasi SVM linear",
-    isi: "SVM kernel linear menentukan kelasnya: kulit normal, papula, atau pustula. Model divalidasi dengan cross-validation.",
+    teknis: "Klasifikasi SVM",
+    isi: "SVM menentukan kelasnya: blackhead, papula, atau pustula. Model divalidasi dengan cross-validation.",
   },
 ] as const;
 
