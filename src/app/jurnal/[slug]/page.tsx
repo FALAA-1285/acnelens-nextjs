@@ -9,9 +9,9 @@ import { Baris, Reveal } from "@/components/motion/reveal";
 import { FooterSitus } from "@/components/footer-situs";
 import { Bagikan } from "@/components/jurnal/bagikan";
 import { FotoJurnal } from "@/components/jurnal/foto-jurnal";
-import { IsiArtikel } from "@/components/jurnal/isi-artikel";
+import { DaftarIsi, IsiArtikel } from "@/components/jurnal/isi-artikel";
 import { TombolTurun } from "@/components/bagian";
-import { cariArtikel, JURNAL, TANGGAL_TULIS } from "@/lib/jurnal";
+import { cariArtikel, JURNAL, TANGGAL_TULIS, TANGGAL_TULIS_ISO } from "@/lib/jurnal";
 
 // Semua artikel diprerender lewat generateStaticParams. Navigasi sengaja menunggu
 // halaman tujuan siap (bukan streaming), supaya foto kartu dan foto utama artikel
@@ -59,7 +59,7 @@ export default async function HalamanArtikel({ params }: PageProps<"/jurnal/[slu
                 <Reveal varian="fade">
                   <ul className="flex flex-wrap gap-x-10 gap-y-2 text-sm text-white/65">
                     <li>
-                      <time dateTime="2026-11-13">{TANGGAL_TULIS}</time>
+                      <time dateTime={TANGGAL_TULIS_ISO}>{TANGGAL_TULIS}</time>
                     </li>
                     <li>Oleh Tim AcneLens</li>
                     <li>{a.kategori}</li>
@@ -105,6 +105,7 @@ export default async function HalamanArtikel({ params }: PageProps<"/jurnal/[slu
             </div>
 
             <div className="mx-auto max-w-[60rem] px-5 pt-16 pb-10 sm:px-10 lg:px-20 lg:pt-24">
+              <DaftarIsi isi={a.isi} />
               <IsiArtikel isi={a.isi} />
 
               {/* sumber */}
@@ -126,8 +127,8 @@ export default async function HalamanArtikel({ params }: PageProps<"/jurnal/[slu
                 </a>
               </Reveal>
               <p className="mt-6 text-xs leading-relaxed text-muted">
-                Ringkasan ini ditulis oleh tim AcneLens berdasarkan sumber di atas dan hanya bersifat
-                informasi umum, bukan pengganti saran dokter.
+                Artikel ini ditulis ulang oleh tim AcneLens berdasarkan sumber di atas dan hanya bersifat
+                informasi umum, bukan pengganti saran dokter. Untuk teks lengkap aslinya, buka sumber asli.
               </p>
               <div className="mt-8 xl:hidden">
                 <Bagikan judul={a.judul} />
