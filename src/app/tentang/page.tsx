@@ -9,7 +9,7 @@ import { Eyebrow, GambarParallax, GarisLengkung, TombolTurun } from "@/component
 import { PillLink } from "@/components/ui";
 import { SectionAjakan } from "@/components/beranda/section-ajakan";
 import { GAMBAR } from "@/lib/gambar";
-import { KELAS, type KelasId } from "@/lib/kelas";
+import { KELAS, URUTAN_LABEL } from "@/lib/kelas";
 import {
   AKURASI,
   AKURASI_APLIKASI,
@@ -32,9 +32,6 @@ export const metadata: Metadata = {
   description:
     "Latar belakang, metode, dataset, dan hasil penelitian SURF + HOG + SVM yang menjadi dasar AcneLens.",
 };
-
-// urutan sesuai label di model AcneLens v2: 0 blackhead, 1 papula, 2 pustula
-const URUTAN_LABEL: KelasId[] = ["blackhead", "papula", "pustula"];
 
 /* ------------------------------------------------------------------ */
 /* Halaman                                                             */
@@ -64,7 +61,7 @@ export default function Tentang() {
           <Reveal delay={250} className="mx-auto mt-8 max-w-[560px]">
             <p className="leading-relaxed text-muted">
               AcneLens adalah aplikasi web yang memperkirakan jenis jerawat dari satu foto kulit wajah:
-              blackhead, papula, atau pustula. Cara kerjanya mengikuti penelitian tentang gabungan
+              blackhead, papula, pustula, atau kulit normal. Cara kerjanya mengikuti penelitian tentang gabungan
               fitur SURF dan HOG yang diklasifikasikan dengan Support Vector Machine.
             </p>
           </Reveal>
@@ -97,7 +94,7 @@ export default function Tentang() {
           />
           <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
             {[
-              { nilai: "3", ket: "kelas: blackhead, papula, pustula" },
+              { nilai: "4", ket: "kelas: blackhead, papula, pustula, kulit normal" },
               { nilai: "1.500", ket: "citra wajah, 500 per kelas" },
               { nilai: persen(HASIL_TERBAIK.uji), ket: "akurasi uji di jurnal acuan" },
               { nilai: "SURF + HOG", ket: "fitur yang digabungkan, lalu SVM" },
@@ -229,7 +226,7 @@ export default function Tentang() {
           </div>
         </section>
 
-        {/* ---------- 4. Tiga kelas ---------- */}
+        {/* ---------- 4. Empat kelas ---------- */}
         <section id="jenis" className="scroll-mt-24 py-24 sm:py-36">
           <div className="mx-auto max-w-[1280px] px-5 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-8">
@@ -238,7 +235,7 @@ export default function Tentang() {
                 varian="lines"
                 className="text-[clamp(38px,5.6vw,76px)] leading-[1.02] font-normal tracking-[-0.035em] text-ink"
               >
-                <Baris>Tiga kelas yang</Baris>
+                <Baris>Empat kelas yang</Baris>
                 <Baris>
                   <span className="serif-em">dikenali</span>
                 </Baris>
@@ -251,17 +248,17 @@ export default function Tentang() {
               </Reveal>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-3">
+            <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
               {URUTAN_LABEL.map((id, i) => {
                 const k = KELAS[id];
                 return (
-                  <Reveal key={id} delay={i * 120} className={i === 1 ? "md:mt-16" : ""}>
+                  <Reveal key={id} delay={i * 120} className={i % 2 === 1 ? "lg:mt-16" : ""}>
                     <div className="group relative aspect-[4/5] overflow-hidden rounded-[20px] bg-[#f0ebe5]">
                       <Image
                         src={GAMBAR.kelas[id][0]}
                         alt={`Contoh ${k.nama.toLowerCase()}`}
                         fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         decoding="async"
                         className="object-cover transition-transform duration-[1.2s] ease-halus group-hover:scale-105"
                       />

@@ -41,7 +41,7 @@ const ALUR = [
   },
 ];
 
-const KELAS_TAMPIL: KelasId[] = ["blackhead", "papula", "pustula"];
+const KELAS_TAMPIL: KelasId[] = ["blackhead", "papula", "pustula", "non_acne"];
 
 export function TipsFoto() {
   return (
@@ -153,21 +153,21 @@ export function KelasSingkat() {
               varian="lines"
               className="text-[clamp(38px,5vw,68px)] leading-[1.02] font-normal tracking-[-0.035em] text-ink"
             >
-              <Baris>Tiga kondisi</Baris>
+              <Baris>Empat kondisi</Baris>
               <Baris>
                 yang <span className="serif-em">dikenali</span>
               </Baris>
             </Reveal>
             <Reveal delay={150}>
               <p className="mt-6 max-w-[420px] leading-relaxed text-muted">
-                AcneLens hanya membedakan tiga kondisi ini. Jerawat jenis lain, seperti whitehead, nodul,
+                AcneLens hanya membedakan empat kondisi ini. Jerawat jenis lain, seperti whitehead, nodul,
                 atau kista, belum bisa dikenali.
               </p>
             </Reveal>
             <GarisLengkung className="pointer-events-none absolute -right-2 -bottom-24 hidden w-28 text-ink/50 lg:block" />
           </div>
 
-          <div className="grid grid-cols-3 gap-3 lg:col-span-7">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
             {KELAS_TAMPIL.map((id, i) => {
               const k = KELAS[id];
               return (
@@ -178,7 +178,7 @@ export function KelasSingkat() {
                         src={GAMBAR.kelas[id][0]}
                         alt={`Contoh ${k.nama.toLowerCase()}`}
                         fill
-                        sizes="(max-width: 640px) 33vw, 20vw"
+                        sizes="(max-width: 640px) 50vw, 15vw"
                         decoding="async"
                         className="object-cover transition-transform duration-[1.2s] ease-halus group-hover:scale-105"
                       />

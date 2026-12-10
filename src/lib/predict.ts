@@ -10,7 +10,9 @@ export type HasilPrediksi =
  * Respons yang diharapkan dari backend (POST /predict, field "file"):
  *
  *   { "label": "pustula",
- *     "probabilities": { "papula": 0.11, "pustula": 0.86, "blackhead": 0.03 } }
+ *     "probabilities": { "papula": 0.11, "pustula": 0.86, "blackhead": 0.02, "non_acne": 0.01 } }
+ *
+ * Kelas yang tidak ada di "probabilities" dianggap 0 (model lama 3 kelas).
  *
  * Kalau SURF tidak menemukan keypoint dengan det(H) >= 1000:
  *
@@ -60,12 +62,19 @@ function isKelasId(nilai: unknown): nilai is KelasId {
   return typeof nilai === "string" && (URUTAN_KELAS as readonly string[]).includes(nilai);
 }
 
-function isProbabilitas(nilai: unknown): nilai is Probabilitas {
-  if (typeof nilai !== "object" || nilai === null) return false;
-  return URUTAN_KELAS.every((id) => {
-    const p: unknown = Reflect.get(nilai, id);
-    return typeof p === "number" && Number.isFinite(p) && p >= 0 && p <= 1;
-  });
+/**
+ * Kelas yang tidak dikirim backend dianggap 0, supaya model lama (3 kelas,
+ * tanpa non_acne) tetap bisa dipakai. Nilai yang ada harus angka 0..1.
+ */
+function bacaProbabilitas(nilai: unknown): Probabilitas | null {
+  if (typeof nilai !== "object" || nilai === null) return null;
+  const hasil = {} as Probabilitas;
+  for (const id of URUTAN_KELAS) {
+    const p: unknown = Reflect.get(nilai, id) ?? 0;
+    if (typeof p !== "number" || !Number.isFinite(p) || p < 0 || p > 1) return null;
+    hasil[id] = p;
+  }
+  return hasil;
 }
 
 /** Kelas dengan probabilitas terbesar. */
@@ -86,10 +95,10 @@ export function bacaRespons(data: unknown): HasilPrediksi {
   if (typeof data !== "object" || data === null) throw galat;
 
   const label: unknown = Reflect.get(data, "label");
-  const probabilitas: unknown = Reflect.get(data, "probabilities");
-
   if (label === null || label === undefined) return { status: "tidak_terdeteksi" };
-  if (!isKelasId(label) || !isProbabilitas(probabilitas)) throw galat;
+
+  const probabilitas = bacaProbabilitas(Reflect.get(data, "probabilities"));
+  if (!isKelasId(label) || !probabilitas) throw galat;
 
   const total = URUTAN_KELAS.reduce((s, id) => s + probabilitas[id], 0);
   if (Math.abs(total - 1) > TOLERANSI_TOTAL) throw galat;
@@ -127,7 +136,7 @@ function acakHasil(): HasilPrediksi {
 
   const bobot = URUTAN_KELAS.map(() => Math.random() ** 3);
   const total = bobot.reduce((a, b) => a + b, 0);
-  const probabilitas: Probabilitas = { papula: 0, pustula: 0, blackhead: 0 };
+  const probabilitas: Probabilitas = { papula: 0, pustula: 0, blackhead: 0, non_acne: 0 };
   URUTAN_KELAS.forEach((id, i) => {
     probabilitas[id] = bobot[i] / total;
   });

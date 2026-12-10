@@ -141,7 +141,7 @@ export const TAHAP_METODE = [
   {
     judul: "Menentukan jenisnya",
     teknis: "Klasifikasi SVM",
-    isi: "SVM menentukan kelasnya: blackhead, papula, atau pustula. Model divalidasi dengan cross-validation.",
+    isi: "SVM menentukan kelasnya: blackhead, papula, pustula, atau kulit normal. Model divalidasi dengan cross-validation.",
   },
 ] as const;
 

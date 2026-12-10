@@ -113,7 +113,7 @@ export function FooterSitus({ tanpaAjakan = false }: { tanpaAjakan?: boolean }) 
               <Wordmark className="text-[28px]" />
             </Link>
             <p className="mt-2 max-w-[280px] text-xs leading-relaxed text-muted">
-              Klasifikasi blackhead, papula, dan pustula dari satu foto.
+              Klasifikasi blackhead, papula, pustula, dan kulit normal dari satu foto.
             </p>
           </div>
           <div className="flex flex-col gap-3 text-xs text-muted md:flex-row md:items-center md:gap-8">

@@ -49,6 +49,18 @@ const SARAN: Record<KelasId, Saran[]> = {
       icon: <IconShieldPlus />,
     },
   ],
+  non_acne: [
+    {
+      judul: "Rawat seperti biasa",
+      isi: "Tetap bersihkan wajah dengan lembut, pakai pelembap, dan gunakan tabir surya.",
+      icon: <IconDrop />,
+    },
+    {
+      judul: "Cek area lain",
+      isi: "Kalau ada bagian lain yang berjerawat, foto dari dekat dan cek area itu juga.",
+      icon: <IconFocus />,
+    },
+  ],
 };
 
 const SARAN_FOTO_ULANG: Saran[] = [
@@ -204,8 +216,8 @@ export function LangkahHasil({ demo, foto, hasil, onUlang }: Props) {
         <div className="grid grid-cols-[24px_minmax(0,1fr)] gap-3 rounded-[20px] border border-ink/10 px-5 py-4.5">
           <IconInfo size={22} className="text-ink" />
           <p className="text-sm leading-normal text-muted">
-            Hasil ini bukan diagnosis dokter. AcneLens hanya mengenali tiga kondisi (blackhead, papula, dan pustula)
-            dan hasilnya bisa keliru, terutama bila pencahayaan kurang merata atau foto kurang fokus.
+            Hasil ini bukan diagnosis dokter. AcneLens hanya mengenali empat kondisi (blackhead, papula, pustula, dan
+            kulit normal) dan hasilnya bisa keliru, terutama bila pencahayaan kurang merata atau foto kurang fokus.
             {demo && " Saat ini aplikasi berjalan dalam mode demo, jadi hasilnya masih acak."}
           </p>
         </div>

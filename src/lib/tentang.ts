@@ -2,12 +2,12 @@
 
 export const KETERBATASAN = [
   {
-    judul: "Hanya tiga kelas",
+    judul: "Hanya empat kelas",
     isi: "Whitehead, nodul, dan kista tidak dikenali. Foto dengan jenis jerawat lain bisa salah ditebak.",
   },
   {
     judul: "Kemiripan antar lesi",
-    isi: "Beberapa lesi blackhead, papula, dan pustula memiliki warna atau tekstur yang berdekatan sehingga bisa tertukar.",
+    isi: "Beberapa lesi blackhead, papula, dan pustula memiliki warna atau tekstur yang berdekatan sehingga bisa tertukar. Papula yang samar juga bisa dianggap kulit normal.",
   },
   {
     judul: "Peka terhadap cahaya",
