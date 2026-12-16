@@ -106,7 +106,7 @@ Browser mengirim foto **asli** dan koordinat kotak ke `POST /api/predict`; pemot
 hanya dilakukan backend. Route ini:
 
 1. menolak permintaan bila backend belum diatur (503) atau terlalu sering (429, 12/menit per IP);
-2. memeriksa ukuran (maks 5 MB), isi file (harus benar-benar JPG, PNG, atau WebP), dan kotaknya;
+2. memeriksa ukuran (maks 4 MB, karena Vercel menolak kiriman di atas 4,5 MB), isi file (harus benar-benar JPG, PNG, atau WebP), dan kotaknya;
 3. meneruskan semuanya ke `POST {BACKEND_API_URL}/prediksi`, batas waktu 30 detik;
 4. mengembalikan galat sebagai `{ "error": "...", "kode": "..." }` tanpa detail internal.
 
