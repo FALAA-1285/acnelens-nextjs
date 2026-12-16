@@ -1,9 +1,10 @@
-export type KelasId = "papula" | "pustula" | "blackhead" | "non_acne";
+/** Nama kelas sama persis dengan yang dikirim backend (KELAS di notebook v7). */
+export type KelasId = "papula" | "pustula" | "blackhead" | "normal";
 
-export const URUTAN_KELAS: readonly KelasId[] = ["papula", "pustula", "blackhead", "non_acne"];
+export const URUTAN_KELAS: readonly KelasId[] = ["papula", "pustula", "blackhead", "normal"];
 
-/** Urutan label saat model dilatih (harus sama dengan KELAS di notebook): 0 blackhead, 1 non_acne, 2 papula, 3 pustula. */
-export const URUTAN_LABEL: readonly KelasId[] = ["blackhead", "non_acne", "papula", "pustula"];
+/** Urutan label saat model dilatih (harus sama dengan KELAS di notebook): 0 normal, 1 blackhead, 2 papula, 3 pustula. */
+export const URUTAN_LABEL: readonly KelasId[] = ["normal", "blackhead", "papula", "pustula"];
 
 type InfoKelas = {
   nama: string;
@@ -32,15 +33,15 @@ export const KELAS: Record<KelasId, InfoKelas> = {
   },
   blackhead: {
     nama: "Blackhead",
-    label: 0,
+    label: 1,
     warna: "bg-sage",
     ringkas: "Pori-pori tersumbat minyak dan sel kulit mati yang terbuka dan tampak gelap.",
     detail:
       "Komedo terbuka akibat pori-pori tersumbat sebum dan sel kulit mati yang teroksidasi udara sehingga tampak sebagai bintik hitam kecil.",
   },
-  non_acne: {
+  normal: {
     nama: "Kulit normal",
-    label: 1,
+    label: 0,
     warna: "bg-mist",
     ringkas: "Tidak ada lesi jerawat pada area yang difoto.",
     detail:

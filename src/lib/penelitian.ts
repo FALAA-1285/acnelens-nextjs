@@ -104,8 +104,8 @@ export const HASIL_TERBAIK = { uji: 93.33, latih: 94.75 };
 export const AKURASI_APLIKASI = 92;
 
 /**
- * Tahap pemrosesan — satu-satunya sumber untuk halaman Tentang (#alur) dan
- * langkah analisis di halaman Cek, supaya jumlah dan urutannya selalu sama.
+ * Tahap pemrosesan menurut jurnal acuan, untuk halaman Tentang (#alur).
+ * Tahap model yang dipakai halaman Cek berbeda: lihat lib/tahap-cek.ts.
  */
 export const TAHAP_METODE = [
   {

@@ -8,7 +8,7 @@ import { Baris, Reveal } from "@/components/motion/reveal";
 import { SliderKelas } from "@/components/beranda/slider-kelas";
 
 // urutan tampil: blackhead → papula → pustula → kulit normal
-const URUTAN: KelasId[] = ["blackhead", "papula", "pustula", "non_acne"];
+const URUTAN: KelasId[] = ["blackhead", "papula", "pustula", "normal"];
 
 function KartuKelas({ id }: { id: KelasId }) {
   const k = KELAS[id];

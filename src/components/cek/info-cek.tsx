@@ -28,12 +28,12 @@ const TIPS = [
 
 const ALUR = [
   {
-    judul: "Kamu mengunggah foto",
-    isi: "Format JPG, PNG, atau WebP, maksimal 5 MB. Foto dipakai hanya untuk pengecekan ini.",
+    judul: "Kamu memilih satu jerawat",
+    isi: "Unggah foto, lalu geser dan perbesar sampai satu jerawat berada di tengah kotak.",
   },
   {
-    judul: "Sistem membaca kulitnya",
-    isi: "Foto diubah ke hitam-putih, lalu titik penting (SURF) dan teksturnya (HOG) dibaca.",
+    judul: "Sistem membaca isi kotak",
+    isi: "Bagian di dalam kotak dibaca bentuknya (SURF), teksturnya (HOG), dan warnanya. Bagian lain diabaikan.",
   },
   {
     judul: "Hasil dan saran muncul",
@@ -41,7 +41,7 @@ const ALUR = [
   },
 ];
 
-const KELAS_TAMPIL: KelasId[] = ["blackhead", "papula", "pustula", "non_acne"];
+const KELAS_TAMPIL: KelasId[] = ["blackhead", "papula", "pustula", "normal"];
 
 export function TipsFoto() {
   return (
