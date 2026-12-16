@@ -1,7 +1,8 @@
 # AcneLens Web
 
 Frontend Next.js untuk proyek akhir PCVK Kelompok 7 (TI-3D, Politeknik Negeri Malang):
-klasifikasi papula, pustula, dan kulit normal dengan SURF, HOG, dan SVM.
+klasifikasi blackhead, papula, pustula, dan kulit normal dari potongan foto dengan SURF, HOG,
+fitur warna, dan SVM. Backend Python ada di folder `backend/`.
 
 ## Menjalankan
 
@@ -28,11 +29,11 @@ Buka http://localhost:3000.
 | Rute             | Isi                                                        |
 | ---------------- | ---------------------------------------------------------- |
 | `/`              | Beranda                                                    |
-| `/cek`           | Unggah foto, proses analisis, dan hasil (satu halaman)     |
+| `/cek`           | Unggah foto, atur kotak crop, analisis, dan hasil          |
 | `/jurnal`        | Daftar bacaan                                              |
 | `/jurnal/[slug]` | Ringkasan artikel                                          |
 | `/tentang`       | Latar belakang, metode, dataset, hasil penelitian, dan tim |
-| `/api/predict`   | Proxy ke backend Python (POST, multipart, field `file`)    |
+| `/api/predict`   | Proxy ke backend Python (`foto`, `x`, `y`, `sisi`)         |
 
 ## Struktur
 
@@ -44,7 +45,7 @@ src/
 │   └── error.tsx           halaman galat
 ├── components/
 │   ├── beranda/            section-section beranda
-│   ├── cek/                alur cek kulit: unggah → analisis → hasil
+│   ├── cek/                alur cek kulit: unggah → crop → analisis → hasil
 │   ├── jurnal/             foto, isi artikel, tombol bagikan
 │   ├── tentang/            komponen kecil halaman tentang
 │   ├── motion/             reveal, parallax, smooth scroll, preloader, transisi halaman
@@ -58,6 +59,7 @@ src/
     ├── batas-laju.ts       rate limit sederhana untuk /api/predict
     ├── validasi-foto.ts    aturan format & ukuran foto (dipakai browser dan server)
     ├── predict.ts          kirim foto, baca & validasi respons, mode demo
+    ├── tahap-cek.ts        tahap model v7 yang tampil saat analisis
     ├── penelitian.ts       angka & tahap dari jurnal acuan (satu sumber data)
     ├── kelas.ts            nama, warna, dan deskripsi tiap kelas
     ├── jurnal.ts           isi halaman jurnal
@@ -67,45 +69,68 @@ src/
 
 ## Backend
 
-Selama `BACKEND_API_URL` kosong, aplikasi berjalan dalam **mode demo**: hasil prediksi
-diacak dan ada keterangan di layar.
+| Berkas                     | Isi                                                                   |
+| -------------------------- | --------------------------------------------------------------------- |
+| `backend/acnelens.py`      | Ekstraksi fitur dan prediksi, disalin persis dari notebook v7         |
+| `backend/app.py`           | API FastAPI: `POST /prediksi`, `GET /health`                          |
+| `backend/models/`          | `acnelens_v7.joblib` (model, kelas, dan semua konstanta)              |
+| `backend/test_kecocokan.py`| Membandingkan hasil backend dengan hasil notebook                     |
 
-Kalau backend sudah siap, isi `.env.local`:
+Butuh Python 3.11–3.13. Pertama kali (PowerShell):
+
+```powershell
+cd backend
+py -3.11 -m venv .venv311
+.venv311\Scripts\pip install -r requirements.txt
+```
+
+Menjalankan:
+
+```powershell
+cd backend
+.venv311\Scripts\uvicorn app:app --port 8000
+```
+
+Lalu isi `.env.local` di folder utama dan jalankan `npm run dev` di terminal lain:
 
 ```
 BACKEND_API_URL=http://localhost:8000
 ```
 
-`NEXT_PUBLIC_API_URL` (nama lama) masih dibaca sebagai cadangan, tetapi sebaiknya tidak
-dipakai. Konfigurasi dibaca di server; halaman `/cek` dirender statis, jadi setelah mengubah
-env di produksi jalankan `npm run build` ulang.
+Selama `BACKEND_API_URL` kosong, aplikasi berjalan dalam **mode demo**: hasil prediksi
+diacak dan ada keterangan di layar. Konfigurasi dibaca di server; setelah mengubah env di
+produksi jalankan `npm run build` ulang. `NEXT_PUBLIC_API_URL` (nama lama) masih dibaca
+sebagai cadangan.
 
-Browser mengirim `POST /api/predict`. Route ini:
+Browser mengirim foto **asli** dan koordinat kotak ke `POST /api/predict`; pemotongan dan resize
+hanya dilakukan backend. Route ini:
 
 1. menolak permintaan bila backend belum diatur (503) atau terlalu sering (429, 12/menit per IP);
-2. memeriksa ukuran (maks 5 MB) dan isi file (harus benar-benar JPG, PNG, atau WebP);
-3. meneruskan file ke `POST {BACKEND_API_URL}/predict` (form-data field `file`), batas waktu 30 detik;
+2. memeriksa ukuran (maks 5 MB), isi file (harus benar-benar JPG, PNG, atau WebP), dan kotaknya;
+3. meneruskan semuanya ke `POST {BACKEND_API_URL}/prediksi`, batas waktu 30 detik;
 4. mengembalikan galat sebagai `{ "error": "...", "kode": "..." }` tanpa detail internal.
 
-Respons backend yang diharapkan:
+`POST /prediksi` menerima form-data `foto` (file), `x`, `y`, `sisi` (piksel foto asli) dan membalas:
 
 ```json
-{ "label": "pustula", "probabilities": { "papula": 0.11, "pustula": 0.86, "non_acne": 0.03 } }
+{ "kelas": "pustula", "keyakinan": 0.86,
+  "probabilitas": { "normal": 0.01, "blackhead": 0.02, "papula": 0.11, "pustula": 0.86 } }
 ```
 
-`label` harus sama dengan kelas berprobabilitas tertinggi dan total probabilitas ≈ 1;
-kalau tidak, respons dianggap rusak.
+Bila keyakinan < 0,5 ada tambahan `"yakin": false`. Kesalahan input dibalas `{ "detail": "..." }`.
+Origin yang boleh memanggil backend langsung dari browser diatur lewat env `CORS_ORIGINS`
+(dipisah koma, bawaan `http://localhost:3000`).
 
-Kalau SURF tidak menemukan keypoint dengan det(H) ≥ 1000 (foto dianggap tidak berjerawat):
+### Tes kecocokan dengan notebook
 
-```json
-{ "label": null, "reason": "no_keypoint" }
+```powershell
+cd backend
+.venv311\Scripts\python test_kecocokan.py
 ```
 
-Catatan untuk backend:
-
-- Supaya SVM bisa mengeluarkan probabilitas, latih dengan `SVC(kernel="linear", probability=True)`.
-- Praproses di backend harus sama persis dengan saat pelatihan (grayscale, resize 256 × 300, Lanczos3).
+Kelas harus sama dan probabilitas berbeda maksimal 0,01. Untuk menguji 20 patch dari sel terakhir
+notebook, ekstrak `contoh_uji.zip` ke `backend/contoh_uji/`. Jalankan tes ini setiap kali
+`acnelens.py`, model, atau versi library berubah.
 
 ## Sumber data & aset
 
