@@ -1,13 +1,19 @@
 # Python 3.11-3.13 (scikit-learn 1.6.1 tidak punya wheel untuk Python 3.14).
-# Versi scikit-learn HARUS sama dengan yang dipakai saat training di Colab (1.6.1).
-# Kalau model dilatih ulang, cek lagi:  import sklearn; print(sklearn.__version__)
+#
+# scikit-learn 1.6.1 = versi Colab, tercatat di dalam file model. Jangan diubah.
+# numpy, scikit-image, dan opencv: versi Colab tidak tercatat di notebook, jadi yang dikunci di sini
+# adalah versi yang lolos test_kecocokan.py. Untuk menyamakannya dengan Colab, jalankan di notebook:
+#   import sklearn, skimage, cv2, numpy, PIL
+#   print(sklearn.__version__, skimage.__version__, cv2.__version__, numpy.__version__, PIL.__version__)
+# lalu ganti versinya dan jalankan lagi test_kecocokan.py.
 scikit-learn==1.6.1
-numpy>=1.26,<2.3
-scipy>=1.11
-scikit-image>=0.22
-opencv-python-headless>=4.8
-pillow>=10.0
-joblib>=1.3
-fastapi>=0.115
-uvicorn[standard]>=0.30
-python-multipart>=0.0.9
+scikit-image==0.26.0
+opencv-python-headless==5.1.0.95
+numpy==2.2.6
+scipy==1.17.1
+pillow==13.0.0
+joblib==1.6.0
+
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34

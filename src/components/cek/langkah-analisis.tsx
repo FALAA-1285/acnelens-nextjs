@@ -1,22 +1,22 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { IconArrowRight, IconCheck } from "@/components/icons";
 import { Reveal } from "@/components/motion/reveal";
-import { TAHAP_METODE } from "@/lib/penelitian";
+import type { Kotak } from "@/lib/predict";
+import { TAHAP_CEK } from "@/lib/tahap-cek";
 import type { Foto } from "./cek-kulit";
+import { PotonganFoto } from "./potongan-foto";
 
-// sumber yang sama dengan halaman Tentang (#alur)
-const TAHAP = TAHAP_METODE;
+const TAHAP = TAHAP_CEK;
 
 // Backend hanya mengirim hasil akhir, jadi tahap di layar dimajukan dengan timer
 // dan berhenti di tahap terakhir sampai respons datang.
 const JEDA_TAHAP = 480;
 
-type Props = { foto: Foto; selesai: boolean; onBatal: () => void };
+type Props = { foto: Foto; kotak: Kotak; selesai: boolean; onBatal: () => void };
 
-export function LangkahAnalisis({ foto, selesai, onBatal }: Props) {
+export function LangkahAnalisis({ foto, kotak, selesai, onBatal }: Props) {
   const [jalan, setJalan] = useState(0);
 
   useEffect(() => {
@@ -31,10 +31,10 @@ export function LangkahAnalisis({ foto, selesai, onBatal }: Props) {
 
   return (
     <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-      {/* Foto dengan garis pindai */}
+      {/* Bagian yang dipilih, dengan garis pindai */}
       <Reveal varian="scale" className="lg:col-span-6">
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-[200px_200px_28px_28px] bg-blush">
-          <Image src={foto.url} alt="Foto yang sedang diperiksa" fill unoptimized className="object-cover" />
+        <div className="relative mx-auto w-full max-w-[520px] overflow-hidden rounded-[28px]">
+          <PotonganFoto foto={foto} kotak={kotak} alt="Bagian foto yang sedang diperiksa" />
           <div className="absolute inset-0 bg-black/10" />
           {!selesai && (
             <div
@@ -52,7 +52,7 @@ export function LangkahAnalisis({ foto, selesai, onBatal }: Props) {
 
       <div className="flex min-w-0 flex-col gap-8 lg:col-span-6">
         <Reveal>
-          <span className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">Langkah 2</span>
+          <span className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">Langkah 3 dari 4</span>
           <h2 className="mt-3 text-[clamp(32px,4vw,52px)] leading-[1.04] font-normal tracking-[-0.035em] text-ink">
             {selesai ? (
               <>

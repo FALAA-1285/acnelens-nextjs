@@ -10,7 +10,9 @@ import { jenisGambar, PESAN_FORMAT, PESAN_UKURAN, UKURAN_MAKS } from "@/lib/vali
 export const maxDuration = 60;
 
 /**
- * Proxy (BFF) ke backend Python: POST multipart/form-data, field "file".
+ * Proxy (BFF) ke backend Python: POST multipart/form-data dengan field "foto"
+ * (file asli) serta "x", "y", "sisi" (kotak crop dalam piksel foto asli).
+ * Semuanya diteruskan apa adanya ke POST /prediksi; foto tidak diubah di sini.
  *
  * Semua galat dikembalikan sebagai { error, kode } dengan pesan yang aman
  * ditampilkan ke pengguna. Detail teknis hanya dicatat di log server.
@@ -22,7 +24,10 @@ export type KodeGalat =
   | "FILE_TIDAK_ADA"
   | "FORMAT_FOTO"
   | "UKURAN_FOTO"
+  | "KOTAK_CROP"
   | "TERLALU_SERING"
+  | "DITOLAK_BACKEND"
+  | "BACKEND_MATI"
   | "BACKEND_GALAT"
   | "BACKEND_TIMEOUT";
 
@@ -36,6 +41,23 @@ export function sanitasiNamaBerkas(namaMentah: string, tipe: string): string {
   const bersih = namaMentah.replace(/^.*[/\\]/, "").replace(/[^a-zA-Z0-9._-]/g, "_").trim();
   const aman = bersih.replace(/^\.+/, "").replace(/\.{2,}/g, ".");
   return aman || `foto_${Date.now()}.${ekstensi}`;
+}
+
+/** Kotak crop dari form, atau null bila bukan angka yang masuk akal. */
+function bacaKotak(form: FormData) {
+  const [x, y, sisi] = ["x", "y", "sisi"].map((nama) => {
+    const nilai = form.get(nama);
+    return typeof nilai === "string" && nilai.trim() !== "" ? Number(nilai) : NaN;
+  });
+  if (![x, y, sisi].every(Number.isFinite) || x < 0 || y < 0 || sisi <= 0) return null;
+  return { x, y, sisi };
+}
+
+/** Pesan { detail } dari backend untuk kesalahan input (bukan galat internal). */
+async function pesanPenolakan(res: Response): Promise<string | null> {
+  if (![400, 413, 415, 422].includes(res.status)) return null;
+  const data = (await res.json().catch(() => null)) as { detail?: unknown } | null;
+  return typeof data?.detail === "string" ? data.detail : null;
 }
 
 // multipart menambah sedikit header di sekitar file
@@ -75,17 +97,23 @@ export async function POST(req: NextRequest) {
   }
 
   // 2. Baca dan periksa file
-  let file: FormDataEntryValue | null;
+  let masuk: FormData;
   try {
-    file = (await req.formData()).get("file");
+    masuk = await req.formData();
   } catch {
     return galat(400, "FORMAT_REQUEST", "Permintaan tidak valid.");
   }
+  const file = masuk.get("foto");
   if (!(file instanceof Blob)) {
     return galat(400, "FILE_TIDAK_ADA", "File foto tidak ditemukan.");
   }
   if (file.size === 0 || file.size > UKURAN_MAKS) {
     return galat(413, "UKURAN_FOTO", PESAN_UKURAN);
+  }
+
+  const kotak = bacaKotak(masuk);
+  if (!kotak) {
+    return galat(400, "KOTAK_CROP", "Kotak crop tidak valid. Atur ulang kotaknya lalu coba lagi.");
   }
 
   const isi = new Uint8Array(await file.arrayBuffer());
@@ -100,11 +128,14 @@ export async function POST(req: NextRequest) {
     file instanceof File && file.name
       ? sanitasiNamaBerkas(file.name, tipe)
       : `foto_${Date.now()}.${tipe === "image/jpeg" ? "jpg" : tipe === "image/png" ? "png" : "webp"}`;
-  form.append("file", new Blob([isi], { type: tipe }), nama);
+  form.append("foto", new Blob([isi], { type: tipe }), nama);
+  form.append("x", String(kotak.x));
+  form.append("y", String(kotak.y));
+  form.append("sisi", String(kotak.sisi));
 
   let res: Response;
   try {
-    res = await fetch(`${backend}/predict`, {
+    res = await fetch(`${backend}/prediksi`, {
       method: "POST",
       body: form,
       signal: AbortSignal.any([req.signal, AbortSignal.timeout(BATAS_WAKTU_BACKEND_MS)]),
@@ -118,10 +149,12 @@ export async function POST(req: NextRequest) {
     console.error("[api/predict] gagal menghubungi backend:", err);
     return timeout
       ? galat(504, "BACKEND_TIMEOUT", "Analisis terlalu lama. Coba lagi beberapa saat lagi.")
-      : galat(502, "BACKEND_GALAT", "Layanan analisis sedang bermasalah. Coba lagi nanti.");
+      : galat(502, "BACKEND_MATI", "Server analisis sedang tidak aktif. Coba lagi beberapa saat lagi.");
   }
 
   if (!res.ok) {
+    const penolakan = await pesanPenolakan(res);
+    if (penolakan) return galat(res.status, "DITOLAK_BACKEND", penolakan);
     console.error(`[api/predict] backend membalas status ${res.status}`);
     return galat(502, "BACKEND_GALAT", "Layanan analisis sedang bermasalah. Coba lagi nanti.");
   }

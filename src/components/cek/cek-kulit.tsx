@@ -4,18 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { Baris, Reveal } from "@/components/motion/reveal";
 import { FooterSitus } from "@/components/footer-situs";
-import { GalatPrediksi, kirimFoto, type HasilPrediksi } from "@/lib/predict";
+import type { AturanCrop } from "@/lib/crop";
+import { GalatPrediksi, kirimFoto, type HasilPrediksi, type Kotak } from "@/lib/predict";
 import { LangkahUnggah } from "./langkah-unggah";
+import { LangkahPotong, SISI_MIN } from "./langkah-potong";
 import { LangkahAnalisis } from "./langkah-analisis";
 import { LangkahHasil } from "./langkah-hasil";
 import { AlurSingkat, KelasSingkat, TipsFoto } from "./info-cek";
 
-export type Foto = { file: File; url: string };
+/** lebar & tinggi: ukuran foto asli dalam piksel, seperti yang ditampilkan browser (sudah tegak). */
+export type Foto = { file: File; url: string; lebar: number; tinggi: number };
 
-type Tahap = "unggah" | "analisis" | "hasil";
+type Tahap = "unggah" | "potong" | "analisis" | "hasil";
+
+const ATURAN_AWAL: AturanCrop = { crop: { x: 0, y: 0 }, zoom: 1 };
 
 const LANGKAH: { id: Tahap; label: string }[] = [
   { id: "unggah", label: "Unggah foto" },
+  { id: "potong", label: "Atur kotak" },
   { id: "analisis", label: "Analisis" },
   { id: "hasil", label: "Hasil" },
 ];
@@ -30,7 +36,7 @@ function Stepper({ tahap }: { tahap: Tahap }) {
           <li key={l.id} className="flex items-center gap-2 sm:gap-3">
             <span
               aria-current={status === "aktif" ? "step" : undefined}
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase transition-all duration-700 ease-halus sm:px-4 sm:py-2 ${
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap uppercase transition-all duration-700 ease-halus sm:px-4 sm:py-2 ${
                 status === "aktif"
                   ? "border-ink bg-ink text-white"
                   : status === "selesai"
@@ -44,7 +50,7 @@ function Stepper({ tahap }: { tahap: Tahap }) {
             {i < LANGKAH.length - 1 && (
               <span
                 aria-hidden="true"
-                className={`h-px w-5 transition-colors duration-700 sm:w-10 ${i < aktif ? "bg-ink" : "bg-ink/15"}`}
+                className={`h-px w-2 transition-colors duration-700 sm:w-10 ${i < aktif ? "bg-ink" : "bg-ink/15"}`}
               />
             )}
           </li>
@@ -59,17 +65,22 @@ const JUDUL: Record<Tahap, [string, string, string]> = {
   unggah: [
     "cek",
     "kulitmu",
-    "Unggah satu foto close-up kulit wajah. AcneLens akan memperkirakan apakah itu blackhead, papula, pustula, atau kulit normal.",
+    "Unggah foto kulit wajah, lalu pilih satu jerawat. AcneLens akan memperkirakan apakah itu blackhead, papula, pustula, atau kulit normal.",
+  ],
+  potong: [
+    "atur",
+    "kotaknya",
+    "Sistem hanya membaca bagian di dalam kotak, jadi letak dan ukurannya sangat memengaruhi hasil.",
   ],
   analisis: [
     "sedang",
     "diperiksa",
-    "Fotomu sedang dibaca tahap demi tahap. Biasanya hanya butuh beberapa detik.",
+    "Bagian yang kamu pilih sedang dibaca tahap demi tahap. Biasanya hanya butuh beberapa detik.",
   ],
   hasil: [
     "hasil",
     "pengecekan",
-    "Ini perkiraan AcneLens untuk fotomu, lengkap dengan saran yang bisa kamu lakukan.",
+    "Ini perkiraan AcneLens untuk bagian yang kamu pilih, lengkap dengan saran yang bisa kamu lakukan.",
   ],
 };
 
@@ -77,12 +88,15 @@ const JUDUL: Record<Tahap, [string, string, string]> = {
 export function CekKulit({ demo }: { demo: boolean }) {
   const [tahap, setTahap] = useState<Tahap>("unggah");
   const [foto, setFoto] = useState<Foto | null>(null);
+  const [aturan, setAturan] = useState<AturanCrop>(ATURAN_AWAL);
+  const [kotak, setKotak] = useState<Kotak | null>(null);
   const [hasil, setHasil] = useState<HasilPrediksi | null>(null);
   const [selesai, setSelesai] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
 
   const kontrol = useRef<AbortController | null>(null);
   const urlFoto = useRef<string | null>(null);
+  const pilihanKe = useRef(0);
   const konten = useRef<HTMLDivElement>(null);
   const timerHasil = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -105,12 +119,41 @@ export function CekKulit({ demo }: { demo: boolean }) {
     }
   }
 
-  function pilihFoto(file: File) {
-    if (urlFoto.current) URL.revokeObjectURL(urlFoto.current);
-    const url = URL.createObjectURL(file);
-    urlFoto.current = url;
-    setFoto({ file, url });
+  async function pilihFoto(file: File) {
+    const ke = ++pilihanKe.current;
     setGalat(null);
+
+    // buka dulu fotonya: memastikan isinya memang gambar, sekaligus membaca ukuran aslinya
+    const url = URL.createObjectURL(file);
+    const gambar = new window.Image();
+    gambar.src = url;
+    const terbuka = await gambar.decode().then(
+      () => true,
+      () => false,
+    );
+    // pengguna sudah memilih file lain selagi foto ini dibuka
+    if (ke !== pilihanKe.current) {
+      URL.revokeObjectURL(url);
+      return;
+    }
+
+    const { naturalWidth: lebar, naturalHeight: tinggi } = gambar;
+    if (!terbuka || Math.min(lebar, tinggi) < SISI_MIN) {
+      URL.revokeObjectURL(url);
+      setGalat(
+        terbuka
+          ? `Foto terlalu kecil. Ukuran minimalnya ${SISI_MIN} × ${SISI_MIN} piksel.`
+          : "File ini tidak bisa dibuka sebagai gambar. Coba foto lain.",
+      );
+      return;
+    }
+
+    if (urlFoto.current) URL.revokeObjectURL(urlFoto.current);
+    urlFoto.current = url;
+    setFoto({ file, url, lebar, tinggi });
+    setAturan(ATURAN_AWAL);
+    setKotak(null);
+    pindah("potong");
   }
 
   function hapusFoto() {
@@ -120,7 +163,7 @@ export function CekKulit({ demo }: { demo: boolean }) {
   }
 
   async function analisis() {
-    if (!foto) return;
+    if (!foto || !kotak) return;
 
     const ctrl = new AbortController();
     kontrol.current = ctrl;
@@ -129,7 +172,7 @@ export function CekKulit({ demo }: { demo: boolean }) {
     pindah("analisis");
 
     try {
-      const res = await kirimFoto(foto.file, { demo, signal: ctrl.signal });
+      const res = await kirimFoto(foto.file, kotak, { demo, signal: ctrl.signal });
       setHasil(res);
       setSelesai(true);
       // beri jeda sebentar supaya semua tahap terlihat selesai
@@ -146,14 +189,21 @@ export function CekKulit({ demo }: { demo: boolean }) {
             ? "Gagal menghubungi server. Periksa koneksi lalu coba lagi."
             : "Terjadi kesalahan yang tidak terduga. Coba lagi beberapa saat lagi.",
       );
-      pindah("unggah");
+      pindah("potong");
     }
   }
 
   function batal() {
     kontrol.current?.abort();
     if (timerHasil.current) clearTimeout(timerHasil.current);
-    pindah("unggah");
+    pindah("potong");
+  }
+
+  /** Kembali ke kotak dengan foto, letak, dan zoom yang sama. */
+  function aturUlang() {
+    setHasil(null);
+    setGalat(null);
+    pindah("potong");
   }
 
   function ulang() {
@@ -211,21 +261,39 @@ export function CekKulit({ demo }: { demo: boolean }) {
           {tahap === "unggah" && (
             <LangkahUnggah
               demo={demo}
-              foto={foto}
               galat={galat}
               onPilih={pilihFoto}
-              onHapus={hapusFoto}
               onGalat={setGalat}
+            />
+          )}
+
+          {tahap === "potong" && foto && (
+            <LangkahPotong
+              demo={demo}
+              foto={foto}
+              aturan={aturan}
+              kotak={kotak}
+              galat={galat}
+              onAturan={(ubah) => setAturan((a) => ({ ...a, ...ubah }))}
+              onKotak={setKotak}
+              onGanti={ulang}
               onAnalisis={analisis}
             />
           )}
 
-          {tahap === "analisis" && foto && (
-            <LangkahAnalisis foto={foto} selesai={selesai} onBatal={batal} />
+          {tahap === "analisis" && foto && kotak && (
+            <LangkahAnalisis foto={foto} kotak={kotak} selesai={selesai} onBatal={batal} />
           )}
 
-          {tahap === "hasil" && foto && hasil && (
-            <LangkahHasil demo={demo} foto={foto} hasil={hasil} onUlang={ulang} />
+          {tahap === "hasil" && foto && kotak && hasil && (
+            <LangkahHasil
+              demo={demo}
+              foto={foto}
+              kotak={kotak}
+              hasil={hasil}
+              onAturUlang={aturUlang}
+              onUlang={ulang}
+            />
           )}
         </div>
 

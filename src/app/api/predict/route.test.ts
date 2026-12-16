@@ -23,9 +23,17 @@ async function permintaan(isi: FormData | string | null, header: Record<string, 
   return new NextRequest("http://localhost/api/predict", { method: "POST", body, headers: h });
 }
 
-function formFoto(isi: Uint8Array<ArrayBuffer> = JPG, tipe = "image/jpeg", nama = "foto.jpg") {
+const KOTAK = { x: "356", y: "200", sisi: "225" };
+
+function formFoto(
+  isi: Uint8Array<ArrayBuffer> = JPG,
+  tipe = "image/jpeg",
+  nama = "foto.jpg",
+  kotak: Record<string, string> = KOTAK,
+) {
   const f = new FormData();
-  f.append("file", new File([isi], nama, { type: tipe }));
+  f.append("foto", new File([isi], nama, { type: tipe }));
+  for (const [k, v] of Object.entries(kotak)) f.append(k, v);
   return f;
 }
 
@@ -54,9 +62,9 @@ describe("POST /api/predict", () => {
     expect(data).toEqual({ error: "Permintaan tidak valid.", kode: "FORMAT_REQUEST" });
   });
 
-  it("400 bila field file tidak ada atau berupa teks", async () => {
+  it("400 bila field foto tidak ada atau berupa teks", async () => {
     const f = new FormData();
-    f.append("file", "bukan file");
+    f.append("foto", "bukan file");
     const res = await POST(await permintaan(f));
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ kode: "FILE_TIDAK_ADA" });
@@ -76,20 +84,33 @@ describe("POST /api/predict", () => {
     expect(await res.json()).toMatchObject({ kode: "FORMAT_FOTO" });
   });
 
+  it("400 bila kotak crop tidak lengkap atau tidak masuk akal", async () => {
+    const fetchPalsu = vi.fn();
+    vi.stubGlobal("fetch", fetchPalsu);
+    for (const kotak of [{}, { x: "1", y: "2" }, { ...KOTAK, x: "abc" }, { ...KOTAK, y: "" }, { ...KOTAK, sisi: "0" }, { ...KOTAK, x: "-5" }]) {
+      const res = await POST(await permintaan(formFoto(JPG, "image/jpeg", "foto.jpg", kotak as Record<string, string>)));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ kode: "KOTAK_CROP" });
+    }
+    expect(fetchPalsu).not.toHaveBeenCalled();
+  });
+
   it("meneruskan foto valid ke backend dan mengembalikan JSON-nya", async () => {
     const fetchPalsu = vi.fn(async () =>
-      Response.json({ label: "papula", probabilities: { papula: 0.7, pustula: 0.2, blackhead: 0.1 } }),
+      Response.json({ kelas: "papula", keyakinan: 0.7, probabilitas: {} }),
     );
     vi.stubGlobal("fetch", fetchPalsu);
 
     const res = await POST(await permintaan(formFoto()));
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ label: "papula" });
+    expect(await res.json()).toMatchObject({ kelas: "papula" });
 
     expect(fetchPalsu).toHaveBeenCalledTimes(1);
     const [url, opsi] = fetchPalsu.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("http://backend.test/predict");
-    const terkirim = (opsi.body as FormData).get("file") as Blob;
+    expect(url).toBe("http://backend.test/prediksi");
+    const form = opsi.body as FormData;
+    expect([form.get("x"), form.get("y"), form.get("sisi")]).toEqual(["356", "200", "225"]);
+    const terkirim = form.get("foto") as Blob;
     expect(terkirim.type).toBe("image/jpeg");
     expect(new Uint8Array(await terkirim.arrayBuffer())).toEqual(JPG);
   });
@@ -104,6 +125,21 @@ describe("POST /api/predict", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 200 })));
     res = await POST(await permintaan(formFoto()));
     expect(res.status).toBe(502);
+  });
+
+  it("meneruskan pesan backend untuk kesalahan input", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ detail: "Kotak crop berada di luar foto." }, { status: 400 })));
+    const res = await POST(await permintaan(formFoto()));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Kotak crop berada di luar foto.", kode: "DITOLAK_BACKEND" });
+  });
+
+  it("502 dengan pesan jelas bila backend mati", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
+    const res = await POST(await permintaan(formFoto()));
+    expect(res.status).toBe(502);
+    expect(await res.json()).toMatchObject({ kode: "BACKEND_MATI" });
   });
 
   it("504 bila backend tidak merespons sebelum batas waktu", async () => {
@@ -121,7 +157,7 @@ describe("POST /api/predict", () => {
   it("429 setelah terlalu banyak permintaan dari IP yang sama", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => Response.json({ label: null })),
+      vi.fn(async () => Response.json({})),
     );
     const ip = { "x-forwarded-for": "10.9.9.9" };
     const status: number[] = [];

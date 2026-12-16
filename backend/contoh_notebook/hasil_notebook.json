@@ -1,0 +1,77 @@
+{
+  "sel10_02.png": {
+    "label_asli": "blackhead",
+    "prediksi_notebook": "blackhead",
+    "probabilitas": {
+      "blackhead": 0.91
+    },
+    "ukuran_px": 36
+  },
+  "sel10_03.png": {
+    "label_asli": "blackhead",
+    "prediksi_notebook": "blackhead",
+    "probabilitas": {
+      "blackhead": 0.64
+    },
+    "ukuran_px": 42
+  },
+  "sel10_04.png": {
+    "label_asli": "blackhead",
+    "prediksi_notebook": "blackhead",
+    "probabilitas": {
+      "blackhead": 0.95
+    },
+    "ukuran_px": 36
+  },
+  "sel10_05.png": {
+    "label_asli": "papula",
+    "prediksi_notebook": "papula",
+    "probabilitas": {
+      "papula": 0.69
+    },
+    "ukuran_px": 48
+  },
+  "sel10_06.png": {
+    "label_asli": "normal",
+    "prediksi_notebook": "normal",
+    "probabilitas": {
+      "normal": 0.99
+    },
+    "ukuran_px": 46
+  },
+  "sel10_09.png": {
+    "label_asli": "blackhead",
+    "prediksi_notebook": "blackhead",
+    "probabilitas": {
+      "blackhead": 0.93
+    },
+    "ukuran_px": 40
+  },
+  "sel10_11.png": {
+    "label_asli": "normal",
+    "prediksi_notebook": "pustula",
+    "probabilitas": {
+      "pustula": 0.64
+    },
+    "ukuran_px": 28
+  },
+  "sel10_12.png": {
+    "label_asli": "blackhead",
+    "prediksi_notebook": "blackhead",
+    "probabilitas": {
+      "blackhead": 0.9
+    },
+    "ukuran_px": 54
+  },
+  "foto_uji_96px.png": {
+    "label_asli": null,
+    "prediksi_notebook": "papula",
+    "probabilitas": {
+      "normal": 0.003,
+      "blackhead": 0.026,
+      "papula": 0.747,
+      "pustula": 0.224
+    },
+    "ukuran_px": 96
+  }
+}
