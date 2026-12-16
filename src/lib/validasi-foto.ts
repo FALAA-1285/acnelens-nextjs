@@ -5,8 +5,9 @@
 
 export const TIPE_FOTO = ["image/jpeg", "image/png", "image/webp"] as const;
 export const EKSTENSI_FOTO = ["jpg", "jpeg", "png", "webp"] as const;
-export const UKURAN_MAKS = 5 * 1024 * 1024; // 5 MB
-export const UKURAN_MAKS_TEKS = "5 MB";
+// Vercel menolak body di atas 4,5 MB sebelum sampai ke route, jadi batas ini harus di bawahnya
+export const UKURAN_MAKS = 4 * 1024 * 1024; // 4 MB
+export const UKURAN_MAKS_TEKS = "4 MB";
 
 export const PESAN_FORMAT = "Format foto harus JPG, PNG, atau WebP.";
 export const PESAN_UKURAN = `Ukuran foto maksimal ${UKURAN_MAKS_TEKS}.`;

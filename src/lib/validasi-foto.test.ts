@@ -25,6 +25,10 @@ describe("cekFile (browser)", () => {
     expect(cekFile(file("a.jpg", "image/jpeg", UKURAN_MAKS))).toBeNull();
     expect(cekFile(file("a.jpg", "image/jpeg", UKURAN_MAKS + 1))).toBe(PESAN_UKURAN);
   });
+
+  it("batas foto ditambah header multipart tetap di bawah batas body Vercel (4,5 MB)", () => {
+    expect(UKURAN_MAKS + 64 * 1024).toBeLessThan(4_500_000);
+  });
 });
 
 describe("jenisGambar (server, dari isi file)", () => {
